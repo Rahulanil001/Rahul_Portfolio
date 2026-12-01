@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="teal">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Case Study – Rahul Bruce</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Playfair+Display:ital,wght@1,600&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="nav">
+    <a class="logo" href="index.html">Rahul</a>
+    <nav aria-label="Case study navigation">
+      <a href="index.html#work">All Projects</a>
+      <a href="index.html#resume">Resume</a>
+      <a href="index.html#contact">Contact</a>
+    </nav>
+    <div class="nav-end">
+      <div class="themes" role="group" aria-label="Color theme">
+        <button type="button" data-t="teal" aria-label="Light Teal theme"></button>
+        <button type="button" data-t="violet" aria-label="Dark Violet theme"></button>
+        <button type="button" data-t="amber" aria-label="Dark Amber theme"></button>
+      </div>
+      <a class="pill" href="index.html#contact">Let’s work</a>
+      <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Toggle navigation menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="mobile-drawer" id="mobile-drawer" hidden>
+    <nav aria-label="Mobile navigation">
+      <a href="index.html#work">All Projects</a>
+      <a href="index.html#resume">Resume</a>
+      <a href="index.html#contact">Contact</a>
+      <a class="btn btn-full" href="assets/Rahul-B-Resume.pdf" target="_blank" rel="noopener">View Resume PDF ↗</a>
+    </nav>
+  </div>
+
+  <main class="section case">
+    <a class="back-link" href="index.html#work">← Back to all projects</a>
+    <p class="tag" id="category-tag"></p>
+    <h1 id="name"></h1>
+    <p class="lead" id="summary"></p>
+
+    <ul class="meta" id="meta"></ul>
+
+    <div class="shot" id="shot"></div>
+
+    <div class="case-grid">
+      <article class="card case-box">
+        <h2>The Challenge</h2>
+        <p id="challenge"></p>
+      </article>
+      <article class="card case-box">
+        <h2>The Solution</h2>
+        <p id="solution"></p>
+      </article>
+    </div>
+
+    <article class="card case-box case-highlights">
+      <h2>Key Highlights &amp; Deliverables</h2>
+      <ul id="highlights"></ul>
+      <div class="platform-tags" id="platforms"></div>
+    </article>
+
+    <section class="case-gallery" id="screens-section" hidden>
+      <div class="section-head">
+        <div>
+          <p class="tag">Screen Showcase</p>
+          <h2 id="screens-heading">All UI Screens</h2>
+        </div>
+        <div class="filters" id="screen-filters" role="group" aria-label="Filter screens by app section"></div>
+      </div>
+      <div class="screens-grid" id="screens-grid"></div>
+    </section>
+
+    <nav class="case-pager" aria-label="Project navigation" id="pager"></nav>
+  </main>
+
+  <dialog class="modal modal-wide" id="lightbox-modal" aria-labelledby="lightbox-title">
+    <div class="modal-card lightbox-card">
+      <div class="resume-modal-bar">
+        <div>
+          <span class="tagline" id="lightbox-group"></span>
+          <strong id="lightbox-title"></strong>
+        </div>
+        <div class="resume-modal-actions">
+          <button type="button" class="modal-close-inline" id="lb-prev" aria-label="Previous screen">← Prev</button>
+          <span class="muted" id="lb-count"></span>
+          <button type="button" class="modal-close-inline" id="lb-next" aria-label="Next screen">Next →</button>
+          <button type="button" class="modal-close-inline" id="lb-close" aria-label="Close screen viewer">Close ✕</button>
+        </div>
+      </div>
+      <div class="carousel-frame">
+        <button type="button" class="carousel-arrow prev" id="lb-stage-prev" aria-label="Previous screen">‹</button>
+        <div class="lightbox-stage" id="lb-stage">
+          <img id="lb-img" alt="">
+        </div>
+        <button type="button" class="carousel-arrow next" id="lb-stage-next" aria-label="Next screen">›</button>
+      </div>
+      <p class="muted" id="lb-caption"></p>
+    </div>
+  </dialog>
+
+  <footer>
+    <div class="footer-inner">
+      <p>© <span id="year"></span> Rahul. All Rights Reserved.</p>
+      <a class="back-top" href="index.html#contact">Get in touch ↗</a>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="main.js"></script>
+  <script>
+    (function () {
+      const id = new URLSearchParams(location.search).get('p');
+      const idx = Math.max(0, PROJECTS.findIndex(x => x.id === id));
+      const p = PROJECTS[idx] || PROJECTS[0];
+
+      document.title = p.name + ' – Rahul Bruce';
+      document.getElementById('category-tag').textContent = p.category;
+      document.getElementById('name').textContent = p.name;
+      document.getElementById('summary').textContent = p.summary;
+      document.getElementById('challenge').textContent = p.challenge;
+      document.getElementById('solution').textContent = p.solution;
+
+      const shot = document.getElementById('shot');
+      if (p.screens && p.screens.length && window.mountScreenCarousel) {
+        shot.classList.add('shot-carousel');
+        window.mountScreenCarousel(shot, p);
+      } else {
+        shot.style.background = p.color;
+        shot.innerHTML = window.renderProjectMockup ? window.renderProjectMockup(p, true) : '';
+      }
+
+      document.getElementById('meta').innerHTML = [
+        ['Category', p.category],
+        ['Role', p.role],
+        ['Tools', p.tools.join(', ')],
+        ['Timeline', p.timeline]
+      ].map(([k, v]) => `<li><span class="muted">${k}</span><strong>${v}</strong></li>`).join('');
+
+      document.getElementById('highlights').innerHTML = p.highlights.map(h => `<li>${h}</li>`).join('');
+      document.getElementById('platforms').innerHTML = p.platforms.map(pl => `<span class="tagline">${pl}</span>`).join('');
+
+      // Full gallery & lightbox when project has screens
+      if (p.screens && p.screens.length) {
+        const sec = document.getElementById('screens-section');
+        const heading = document.getElementById('screens-heading');
+        const filtersEl = document.getElementById('screen-filters');
+        const gridEl = document.getElementById('screens-grid');
+        sec.hidden = false;
+        heading.textContent = `All UI Screens (${p.screens.length})`;
+
+        const groups = ['All', ...new Set(p.screens.map(s => s.group))];
+        let activeGroup = 'All';
+
+        function renderFilters() {
+          filtersEl.innerHTML = groups.map(g => {
+            const count = g === 'All' ? p.screens.length : p.screens.filter(s => s.group === g).length;
+            return `<button type="button" class="filter-btn ${g === activeGroup ? 'active' : ''}" data-sgroup="${g}">${g} (${count})</button>`;
+          }).join('');
+        }
+
+        function renderGrid() {
+          const list = activeGroup === 'All'
+            ? p.screens.map((s, i) => ({ ...s, index: i }))
+            : p.screens.map((s, i) => ({ ...s, index: i })).filter(s => s.group === activeGroup);
+
+          gridEl.innerHTML = list.map(s => `
+            <button type="button" class="screen-card card" data-lb-index="${s.index}">
+              <div class="screen-frame ${s.theme === 'dark' ? 'is-dark' : 'is-light'} ${s.scroll ? 'is-scroll' : ''}">
+                <img src="${s.src}" alt="${s.title}" loading="lazy">
+                <span class="screen-badge">${s.group}</span>
+              </div>
+              <div class="screen-card-body">
+                <strong>${s.title}</strong>
+                <p class="muted">${s.caption}</p>
+              </div>
+            </button>`).join('');
+        }
+
+        renderFilters();
+        renderGrid();
+
+        filtersEl.addEventListener('click', e => {
+          const btn = e.target.closest('[data-sgroup]');
+          if (!btn) return;
+          activeGroup = btn.dataset.sgroup;
+          renderFilters();
+          renderGrid();
+        });
+
+        // Lightbox
+        const lb = document.getElementById('lightbox-modal');
+        const lbImg = document.getElementById('lb-img');
+        const lbTitle = document.getElementById('lightbox-title');
+        const lbGroup = document.getElementById('lightbox-group');
+        const lbCaption = document.getElementById('lb-caption');
+        const lbCount = document.getElementById('lb-count');
+        const lbStage = document.getElementById('lb-stage');
+        let current = 0;
+
+        function showSlide(i) {
+          current = (i + p.screens.length) % p.screens.length;
+          const s = p.screens[current];
+          lbImg.src = s.src;
+          lbImg.alt = s.title;
+          lbTitle.textContent = ' ' + s.title;
+          lbGroup.textContent = s.group;
+          lbCaption.textContent = s.caption;
+          lbCount.textContent = `${current + 1} / ${p.screens.length}`;
+          lbStage.className = 'lightbox-stage ' + (s.theme === 'dark' ? 'is-dark' : 'is-light') + (s.scroll ? ' is-scroll' : '');
+          lbStage.scrollTop = 0;
+        }
+
+        gridEl.addEventListener('click', e => {
+          const card = e.target.closest('[data-lb-index]');
+          if (!card) return;
+          showSlide(Number(card.dataset.lbIndex));
+          lb.showModal();
+        });
+
+        document.getElementById('lb-prev').addEventListener('click', () => showSlide(current - 1));
+        document.getElementById('lb-next').addEventListener('click', () => showSlide(current + 1));
+        document.getElementById('lb-stage-prev').addEventListener('click', () => showSlide(current - 1));
+        document.getElementById('lb-stage-next').addEventListener('click', () => showSlide(current + 1));
+        document.getElementById('lb-close').addEventListener('click', () => lb.close());
+        lb.addEventListener('click', e => { if (e.target === lb) lb.close(); });
+        lb.addEventListener('keydown', e => {
+          if (e.key === 'ArrowLeft') showSlide(current - 1);
+          if (e.key === 'ArrowRight') showSlide(current + 1);
+        });
+
+        let lbTouchX = null;
+        lbStage.addEventListener('touchstart', e => {
+          lbTouchX = e.changedTouches[0].clientX;
+        }, { passive: true });
+        lbStage.addEventListener('touchend', e => {
+          if (lbTouchX === null) return;
+          const dx = e.changedTouches[0].clientX - lbTouchX;
+          lbTouchX = null;
+          if (Math.abs(dx) > 40) showSlide(current + (dx < 0 ? 1 : -1));
+        }, { passive: true });
+      }
+
+      const prev = PROJECTS[(idx - 1 + PROJECTS.length) % PROJECTS.length];
+      const next = PROJECTS[(idx + 1) % PROJECTS.length];
+      document.getElementById('pager').innerHTML = `
+        <a class="card pager-card" href="project.html?p=${prev.id}">
+          <span class="muted">← Previous project</span>
+          <strong>${prev.name}</strong>
+        </a>
+        <a class="card pager-card next" href="project.html?p=${next.id}">
+          <span class="muted">Next project →</span>
+          <strong>${next.name}</strong>
+        </a>`;
+    })();
+  </script>
+</body>
+</html>
